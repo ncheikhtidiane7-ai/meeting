@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pour toi, Maguette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:wght@400;500;600&family=Cormorant+Garamond:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep: #2b1c22;
+    --bg-deep-2: #3a2530;
+    --paper: #fbf5ee;
+    --paper-2: #f4eadd;
+    --wine: #8c2f39;
+    --wine-dark: #6e2029;
+    --gold: #c9a05c;
+    --ink: #4a3b3a;
+    --ink-soft: #8a7570;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+  }
+
+  body{
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 20% 15%, rgba(140,47,57,0.35), transparent 55%),
+      radial-gradient(ellipse at 85% 80%, rgba(201,160,92,0.15), transparent 50%),
+      var(--bg-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--ink);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Ambient floating petals */
+  .petals{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .petal{
+    position: absolute;
+    top: -10%;
+    font-size: 18px;
+    opacity: 0.55;
+    animation: fall linear infinite;
+    filter: saturate(0.8);
+    color: var(--gold);
+  }
+  @keyframes fall{
+    0%   { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.6; }
+    100% { transform: translateY(110vh) translateX(var(--drift, 40px)) rotate(360deg); opacity: 0; }
+  }
+
+  .stage{
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .card{
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(0,0,0,0.02) 0, transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(0,0,0,0.03) 0, transparent 45%);
+    border-radius: 4px;
+    padding: 48px 36px 40px;
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.15),
+      0 25px 50px -12px rgba(0,0,0,0.45),
+      0 0 0 1px rgba(255,255,255,0.04);
+    transform: rotate(-1.1deg);
+    position: relative;
+    text-align: center;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+  }
+  .card::before{
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(140,47,57,0.15);
+    pointer-events: none;
+  }
+
+  .eyebrow{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 13px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--wine);
+    margin: 0 0 14px;
+    font-weight: 600;
+  }
+
+  h1{
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.2;
+    color: var(--wine-dark);
+    margin: 0 0 14px;
+  }
+
+  .sub{
+    font-size: 16px;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin: 0 0 30px;
+  }
+
+  .btn-row{
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    min-height: 52px;
+  }
+
+  button{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 12px 26px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+  button:focus-visible{
+    outline: 2px solid var(--wine);
+    outline-offset: 2px;
+  }
+
+  .btn-yes{
+    background: var(--wine);
+    color: var(--paper);
+    border: 1px solid var(--wine);
+  }
+  .btn-yes:hover{ background: var(--wine-dark); transform: translateY(-1px); }
+
+  .btn-no{
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid rgba(74,59,58,0.3);
+  }
+  .btn-no:hover{ background: rgba(140,47,57,0.05); }
+
+  .taunt{
+    margin-top: 16px;
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-soft);
+    min-height: 18px;
+  }
+
+  /* ---- Calendar step ---- */
+  .cal-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 18px;
+  }
+  .cal-nav{
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--wine);
+    cursor: pointer;
+    padding: 4px 10px;
+    font-family: 'Instrument Serif', serif;
+  }
+  .cal-nav:hover{ color: var(--wine-dark); }
+  .cal-month{
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 21px;
+    color: var(--wine-dark);
+    text-transform: capitalize;
+  }
+
+  .cal-grid{
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    margin-bottom: 22px;
+  }
+  .cal-dow{
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-bottom: 6px;
+  }
+  .cal-day{
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .cal-day:hover:not(.disabled){
+    border-color: var(--wine);
+  }
+  .cal-day.empty{
+    cursor: default;
+    pointer-events: none;
+  }
+  .cal-day.disabled{
+    color: rgba(74,59,58,0.25);
+    cursor: not-allowed;
+  }
+  .cal-day.selected{
+    background: var(--wine);
+    color: var(--paper);
+    border-color: var(--wine);
+  }
+  .cal-day.today:not(.selected){
+    color: var(--wine);
+    font-weight: 600;
+  }
+
+  .field-label{
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: left;
+    margin: 0 0 8px;
+  }
+  textarea{
+    width: 100%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    color: var(--ink);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(74,59,58,0.25);
+    resize: none;
+    padding: 4px 2px 10px;
+    margin-bottom: 26px;
+  }
+  textarea:focus{ outline: none; border-bottom-color: var(--wine); }
+  textarea::placeholder{ color: rgba(74,59,58,0.4); }
+
+  .btn-confirm{
+    width: 100%;
+    background: var(--wine);
+    color: var(--paper);
+    border: 1px solid var(--wine);
+    padding: 13px;
+    font-size: 17px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  .btn-confirm.active{
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .btn-confirm.active:hover{ background: var(--wine-dark); }
+
+  /* ---- Transport step ---- */
+  .transport-options{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .transport-btn{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-style: italic;
+    line-height: 1.3;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid rgba(74,59,58,0.3);
+    border-radius: 3px;
+    padding: 14px 16px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .transport-btn:hover{
+    border-color: var(--wine);
+    background: rgba(140,47,57,0.05);
+  }
+
+  /* ---- Final step ---- */
+  .final-date{
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 26px;
+    color: var(--wine-dark);
+    margin: 4px 0 22px;
+  }
+  .heart-burst{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .step{ display: none; }
+  .step.active{ display: block; animation: reveal 0.5s ease; }
+  @keyframes reveal{
+    from{ opacity: 0; transform: translateY(10px) rotate(-1.1deg); }
+    to{ opacity: 1; transform: translateY(0) rotate(-1.1deg); }
+  }
+
+  .hint{
+    margin-top: 22px;
+    font-size: 13px;
+    color: rgba(251,245,238,0.35);
+    text-align: center;
+    font-style: italic;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .petal{ animation: none; display: none; }
+    .step.active{ animation: none; }
+  }
+
+  @media (max-width: 420px){
+    .card{ padding: 38px 22px 32px; }
+    h1{ font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<div class="stage">
+  <div class="card" id="card">
+
+    <!-- Step 1: the ask -->
+    <div class="step active" id="step1">
+      <p class="eyebrow">Pour toi, Maguette</p>
+      <h1>Est-ce que tu peux enfin<br>accepter de me voir&nbsp;stp&nbsp;:(</h1>
+      <p class="sub">(dire non ne sert à rien, mais tu peux essayer)</p>
+      <div class="btn-row">
+        <button class="btn-no" id="btnNo">Non</button>
+        <button class="btn-yes" id="btnYes">Oui</button>
+      </div>
+      <p class="taunt" id="taunt"></p>
+    </div>
+
+    <!-- Step 2: calendar -->
+    <div class="step" id="step2">
+      <p class="eyebrow">Parfait</p>
+      <h1 style="font-size:30px;">Choisis le jour<br>qui t'arrange</h1>
+      <div class="cal-header">
+        <button class="cal-nav" id="prevMonth" aria-label="Mois précédent">‹</button>
+        <span class="cal-month" id="calMonth"></span>
+        <button class="cal-nav" id="nextMonth" aria-label="Mois suivant">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="field-label">Un mot pour moi (facultatif)</p>
+      <textarea id="note" rows="2" placeholder="..."></textarea>
+      <button class="btn-confirm" id="btnConfirm">Confirmer</button>
+    </div>
+
+    <!-- Step 3: transport -->
+    <div class="step" id="step3">
+      <p class="eyebrow">Le jour venu</p>
+      <h1 style="font-size:28px;">Comment tu veux<br>venir ?</h1>
+      <div class="transport-options" id="transportOptions">
+        <button class="transport-btn" data-value="yango">Veux-tu que je te paye un Yango confort&nbsp;?</button>
+        <button class="transport-btn" data-value="pickup">Veux-tu que je vienne te chercher moi-même (passenger princess)</button>
+        <button class="transport-btn" data-value="solo">Tu voudras te débrouiller toi-même pour venir</button>
+      </div>
+    </div>
+
+    <!-- Step 4: confirmation -->
+    <div class="step" id="step4">
+      <p class="eyebrow">C'est noté</p>
+      <h1>On se voit</h1>
+      <p class="final-date" id="finalDate"></p>
+      <p class="sub" id="finalTransport"></p>
+      <p class="sub" id="finalNote"></p>
+      <p class="sub" style="margin-top:20px;">J'ai déjà hâte. 🤎</p>
+      <a class="btn-confirm active" id="btnSend" style="display:inline-block; text-decoration:none; margin-top:18px;">Envoyer</a>
+      <p class="sub" id="sendStatus" style="margin-top:10px; font-size:13px;"></p>
+      <div class="heart-burst" id="heartBurst"></div>
+    </div>
+
+  </div>
+  <p class="hint">En espérant que ça te plaise :D</p>
+</div>
+
+<script>
+  // ---------- Ambient petals ----------
+  const petalContainer = document.getElementById('petals');
+  const symbols = ['♥', '❀', '·'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.setProperty('--drift', (Math.random() * 80 - 40) + 'px');
+    p.style.animationDuration = (12 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
+    p.style.fontSize = (12 + Math.random() * 10) + 'px';
+    petalContainer.appendChild(p);
+  }
+
+  // ---------- Step 1: Oui / Non ----------
+  const btnNo = document.getElementById('btnNo');
+  const btnYes = document.getElementById('btnYes');
+  const taunt = document.getElementById('taunt');
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const step3 = document.getElementById('step3');
+
+  const taunts = [
+    "Vraiment ?",
+    "Tu es sûre ?",
+    "Réfléchis bien...",
+    "Dernière chance",
+    "Bon d'accord, presque",
+    "Il est minuscule maintenant",
+    "Encore un peu..."
+  ];
+  let noClicks = 0;
+  const MIN_SCALE = 0.35;
+
+  btnNo.addEventListener('click', () => {
+    noClicks++;
+    const scale = Math.max(MIN_SCALE, 1 - noClicks * 0.13);
+    btnNo.style.transform = `scale(${scale})`;
+    btnNo.style.fontSize = Math.max(11, 17 - noClicks * 1.5) + 'px';
+    taunt.textContent = taunts[Math.min(noClicks - 1, taunts.length - 1)];
+  });
+
+  btnYes.addEventListener('click', () => {
+    step1.classList.remove('active');
+    step2.classList.add('active');
+    renderCalendar();
+  });
+
+  // ---------- Step 2: Calendar ----------
+  const calMonth = document.getElementById('calMonth');
+  const calGrid = document.getElementById('calGrid');
+  const prevMonth = document.getElementById('prevMonth');
+  const nextMonth = document.getElementById('nextMonth');
+  const btnConfirm = document.getElementById('btnConfirm');
+  const noteField = document.getElementById('note');
+
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  let viewYear = today.getFullYear();
+  let viewMonth = today.getMonth();
+  let selectedDate = null;
+
+  const dowLabels = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const monthNames = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+
+  function renderCalendar(){
+    calMonth.textContent = `${monthNames[viewMonth]} ${viewYear}`;
+    calGrid.innerHTML = '';
+
+    dowLabels.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'cal-dow';
+      el.textContent = d;
+      calGrid.appendChild(el);
+    });
+
+    const firstOfMonth = new Date(viewYear, viewMonth, 1);
+    // Monday-first offset
+    let startOffset = firstOfMonth.getDay() - 1;
+    if (startOffset < 0) startOffset = 6;
+
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (let i = 0; i < startOffset; i++) {
+      const empty = document.createElement('div');
+      empty.className = 'cal-day empty';
+      calGrid.appendChild(empty);
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement('div');
+      cell.className = 'cal-day';
+      cell.textContent = d;
+      const thisDate = new Date(viewYear, viewMonth, d);
+
+      if (thisDate < today) {
+        cell.classList.add('disabled');
+      } else {
+        if (thisDate.getTime() === today.getTime()) cell.classList.add('today');
+        if (selectedDate && thisDate.getTime() === selectedDate.getTime()) {
+          cell.classList.add('selected');
+        }
+        cell.addEventListener('click', () => {
+          selectedDate = thisDate;
+          btnConfirm.classList.add('active');
+          renderCalendar();
+        });
+      }
+      calGrid.appendChild(cell);
+    }
+  }
+
+  prevMonth.addEventListener('click', () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar();
+  });
+  nextMonth.addEventListener('click', () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+  });
+
+  // ---------- Step 3: transport choice ----------
+  const step4 = document.getElementById('step4');
+  const transportOptions = document.getElementById('transportOptions');
+  const finalDate = document.getElementById('finalDate');
+  const finalTransport = document.getElementById('finalTransport');
+  const finalNote = document.getElementById('finalNote');
+  const heartBurst = document.getElementById('heartBurst');
+  const btnSend = document.getElementById('btnSend');
+  const sendStatus = document.getElementById('sendStatus');
+
+  const transportLabels = {
+    yango: "Je paye un Yango confort. 🚗",
+    pickup: "Il vient me chercher lui-même. 👑",
+    solo: "Je me débrouille pour venir. 🚶‍♀️"
+  };
+  let selectedTransport = null;
+
+  btnConfirm.addEventListener('click', () => {
+    if (!selectedDate) return;
+    const options = { weekday: 'long', day: 'numeric', month: 'long' };
+    let label = selectedDate.toLocaleDateString('fr-FR', options);
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    finalDate.textContent = label;
+
+    step2.classList.remove('active');
+    step3.classList.add('active');
+  });
+
+  transportOptions.addEventListener('click', (e) => {
+    const btn = e.target.closest('.transport-btn');
+    if (!btn) return;
+    selectedTransport = btn.dataset.value;
+    finalTransport.textContent = transportLabels[selectedTransport] || '';
+
+    const noteVal = noteField.value.trim();
+    finalNote.textContent = noteVal ? `« ${noteVal} »` : '';
+
+    step3.classList.remove('active');
+    step4.classList.add('active');
+    burstHearts();
+
+    const subject = "C'est un oui 🤎";
+    const bodyLines = [
+      `Date choisie : ${finalDate.textContent}`,
+      `Transport : ${transportLabels[selectedTransport] || ''}`
+    ];
+    if (noteVal) bodyLines.push(`Mot pour toi : ${noteVal}`);
+    const body = bodyLines.join('\n');
+    const mailto = `mailto:ncheikhtidiane7@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    btnSend.href = mailto;
+  });
+
+  btnSend.addEventListener('click', () => {
+    sendStatus.textContent = "Ta messagerie s'ouvre avec tout prérempli, il te suffit d'appuyer sur envoyer ✉️";
+  });
+
+  function burstHearts(){
+    for (let i = 0; i < 16; i++) {
+      const h = document.createElement('span');
+      h.textContent = '♥';
+      h.style.position = 'absolute';
+      h.style.left = '50%';
+      h.style.top = '40%';
+      h.style.color = i % 2 === 0 ? '#8c2f39' : '#c9a05c';
+      h.style.fontSize = (14 + Math.random() * 14) + 'px';
+      h.style.opacity = '0.9';
+      const angle = Math.random() * Math.PI * 2;
+      const dist = 60 + Math.random() * 90;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      h.style.transition = 'transform 0.9s cubic-bezier(.2,.8,.2,1), opacity 0.9s ease';
+      heartBurst.appendChild(h);
+      requestAnimationFrame(() => {
+        h.style.transform = `translate(${dx}px, ${dy}px)`;
+        h.style.opacity = '0';
+      });
+      setTimeout(() => h.remove(), 950);
+    }
+  }
+</script>
+
+</body>
+</html>
